@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Test</title>
+<style>
+body {
+    font-family: 'Poppins', sans-serif; /* Changed font for a modern feel */
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* More complex, slightly brighter dark gradient */
+    background: linear-gradient(-45deg, #1b2735, #090a0f, #1b2735, #090a0f);
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite; /* Slower, smoother animation */
+    color: #f0f0f0; /* Lighter text for contrast */
+}
+
+/* Keyframe for a smoother, more vibrant gradient shift */
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.quiz-container {
+    background: rgba(15, 20, 30, 0.95); /* Nearly black with high opacity */
+    padding: 30px; /* Increased padding */
+    border-radius: 15px; /* Softer rounded corners */
+    /* Dynamic, subtle glowing box shadow */
+    box-shadow: 0 0 40px rgba(0, 150, 255, 0.2), 0 0 15px rgba(0, 0, 0, 0.5);
+    max-width: 650px; /* Slightly wider */
+    width: 90%;
+    text-align: center;
+    /* Initial animation for the container */
+    animation: fadeIn 1s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.question {
+    font-size: 1.8em; /* Larger, more prominent question */
+    margin-bottom: 30px;
+    font-weight: 600;
+    color: #00ccff; /* Bright color for emphasis */
+    text-shadow: 0 0 5px rgba(0, 204, 255, 0.5);
+    animation: slideInLeft 0.8s ease-out;
+}
+
+@keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* Increased spacing */
+    margin-bottom: 30px;
+}
+
+.option {
+    background: #2a3a50; /* Slightly bluish dark background */
+    padding: 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.4s ease, transform 0.2s ease, box-shadow 0.4s ease; /* Multiple transitions for dynamic feedback */
+    border: 1px solid transparent; /* Prepare for border change */
+    text-align: left; /* Better readability */
+}
+
+/* Hover effect: lift and slightly glow */
+.option:hover {
+    background: #3c5470;
+    transform: translateY(-3px); /* Lifts the element */
+    box-shadow: 0 5px 15px rgba(0, 200, 255, 0.2);
+}
+
+/* Selected option style: vibrant highlight with glow */
+.option.selected {
+    background: #007bff; /* Primary selection color */
+    border: 1px solid #00ccff;
+    box-shadow: 0 0 15px rgba(0, 123, 255, 0.7);
+    animation: selectedFlash 0.3s ease; /* Quick visual cue on selection */
+}
+
+@keyframes selectedFlash {
+    0%, 100% { background-color: #007bff; }
+    50% { background-color: #0099ff; }
+}
+
+.buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px; /* Spacing between buttons */
+}
+
+button {
+    flex: 1; /* Makes buttons take equal width */
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1em;
+    font-weight: bold;
+    transition: transform 0.2s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+    text-transform: uppercase;
+}
+
+button:active {
+    transform: scale(0.98); /* Press down effect */
+}
+
+.skip {
+    background: #4a5568; /* Muted dark color */
+    color: white;
+}
+
+.skip:hover {
+    background: #606d84;
+    box-shadow: 0 0 10px rgba(108, 117, 125, 0.5);
+}
+
+.submit {
+    background: #10b981;
+    color: #1a1a1a;
+}
+
+.submit:hover {
+    background: #0e9973;
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.7); /* Green glow */
+}
+
+.results {
+    display: none;
+    font-size: 1.5em;
+    margin-top: 20px;
+    color: #f9e240; /* Yellow for results highlight */
+    animation: slideInUp 0.6s ease-out;
+}
+
+@keyframes slideInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div id="question-container">
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <div class="buttons">
+                <button class="skip" onclick="skipQuestion()">Skip</button>
+                <button class="submit" onclick="submitAnswer()">Submit</button>
+            </div>
+        </div>
+        <div class="results" id="results">
+            <h2>Quiz Complete!</h2>
+            <p id="score"></p>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What are the two main parts of optics?",
+                options: ["BerlinMechanical optics and fluid optics", "Geometrical optics and physical optics", "Natural optics and artificial optics"],
+                correct: 1
+            },
+            {
+                question: "Which planet Which statement is true about a plane mirror?",
+                options: ["EarthThe image is always real and inverted", "MarsLight passes through the mirror instead of bouncing off", "The angle of incidence equals the angle of reflection"],
+                correct: 2
+            },
+            {
+                question: "What happens to light rays from a distant object when they hit a concave mirror?",
+                options: ["They diverge and form a virtual image", "They converge at the focal point", "They form an upright enlarged image"],
+                correct: 1
+            },
+            {
+                question: "Optics is the science that studies how light behaves and how it travels",
+                options: ["TRUE","FALSE"],
+                correct: 0
+            },
+            {
+                question: "When light hits a plane mirror, it passes straight through instead of bouncing off.",
+                options:  ["TRUE","FALSE"],
+                correct: 1
+            },
+            {
+                question: "The distance from a concave mirror to the image is always equal to twice the focal length, no matter where the object is placed.",
+                options: ["TRUE","FALSE"],
+                correct: 1
+            },
+            {
+                question: "Light bounces off a plane mirror, and the incoming ray is called the ____________ ray.",
+                options: [ "reflected", "incident","refracted"],
+                correct: 1
+            },
+            {
+                question: "The law of reflection states that the angle of incidence ____________ the angle of reflection.",
+                options: [ "unequal", "opposite","equal"],
+                correct: 2
+            },
+            {
+                question: "The distance from the concave mirror to the image of a distant object is the ____________.",
+                options: ["focal length","focus","object distance"],
+                correct: 0
+            },
+            {
+                question: "The distance from the concave mirror to the image of a distant object is the ____________.",
+                options: ["the same size as the object", "upright", "laterally inverted"],
+                correct: 0
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let answers = [];
+        let selectedOption = null;
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                showResults();
+                return;
+            }
+
+            const q = questions[currentQuestionIndex];
+            document.getElementById('question').textContent = q.question;
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            selectedOption = null;
+
+            q.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectOption(index, optionDiv);
+                optionsContainer.appendChild(optionDiv);
+            });
+        }
+
+        function selectOption(index, element) {
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedOption = index;
+        }
+
+        function skipQuestion() {
+            answers.push(null);
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function submitAnswer() {
+            if (selectedOption !== null) {
+                answers.push(selectedOption);
+            } else {
+                answers.push(null);
+            }
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function showResults() {
+            document.getElementById('question-container').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+
+            let correct = 0;
+            answers.forEach((answer, index) => {
+                if (answer === questions[index].correct) {
+                    correct++;
+                }
+            });
+
+            document.getElementById('score').textContent = `You got ${correct} out of ${questions.length} correct.`;
+        }
+        loadQuestion();
+    </script>
+</body>
+</html>
